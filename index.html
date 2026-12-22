@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>比价空间 · 老大的比价台</title>
+<style>
+  :root{--ink:#1c2321;--paper:#f7f2e9;--accent:#b7791f;--muted:#6b7280;--card:#fffdf8}
+  *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--paper);color:var(--ink)}
+  header{position:sticky;top:0;background:rgba(247,242,233,.92);backdrop-filter:blur(10px);padding:14px 20px;border-bottom:1px solid #e5ddcb;z-index:10}
+  .brand{font-weight:800;letter-spacing:.08em}.brand small{color:var(--muted);font-weight:500}
+  .search{display:flex;gap:8px;margin-top:10px}.search input{flex:1;padding:12px 16px;border-radius:999px;border:1px solid #ddd2b8;font-size:16px;background:#fff}
+  .search button{padding:12px 22px;border-radius:999px;border:0;background:var(--ink);color:#fff;font-weight:700;cursor:pointer}
+  main{max-width:1080px;margin:0 auto;padding:24px 20px 80px}
+  .hero{background:var(--ink);color:#f7f2e9;border-radius:24px;padding:36px 32px}
+  .hero h1{margin:0 0 8px;font-size:40px}.hero p{color:#cfd4cd;margin:0}
+  .stats{display:flex;gap:28px;margin-top:22px;flex-wrap:wrap}.stats b{font-size:26px;display:block}.stats span{color:#aeb6ad;font-size:13px}
+  nav.tabs{display:flex;gap:8px;margin:22px 0;flex-wrap:wrap}
+  nav.tabs button{padding:9px 18px;border-radius:999px;border:1px solid #ddd2b8;background:var(--card);cursor:pointer;font-weight:600}
+  nav.tabs button.on{background:var(--ink);color:#fff}
+  .cats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+  .cats span{padding:6px 14px;border-radius:999px;background:#efe7d3;font-size:14px}
+  .row{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid #e9e0c9;border-radius:16px;padding:16px 20px;margin-bottom:10px}
+  .price{font-size:24px;font-weight:800;color:var(--accent)}
+  .badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;margin-right:6px}
+  .wx{background:#e6f4ea;color:#137333}.zfb{background:#e8f0fe;color:#1a56db}
+  footer{color:var(--muted);text-align:center;padding:28px;font-size:14px}
+  .modes{margin:14px 0}.modes button{padding:7px 16px;border-radius:999px;border:1px solid #ddd2b8;background:#fff;cursor:pointer;margin-right:6px}
+  .modes button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  body.card-mode .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+  body.card-mode .row{flex-direction:column;align-items:flex-start;gap:8px}
+  body.bento-mode .list{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  body.bento-mode .row:first-child{grid-column:span 2;background:var(--ink);color:#f7f2e9}
+  @media(max-width:640px){.hero h1{font-size:30px}body.bento-mode .list{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">比价空间 <small>PRICE INDEX · 小咕嘎帮老大翻卡网</small></div>
+  <div class="search"><input id="q" placeholder="搜套餐，比如 GPT Plus、Claude 代充、虚拟卡…"><button onclick="go()">搜报价</button></div>
+</header>
+<main>
+  <section class="hero">
+    <h1>先比价，再下单</h1>
+    <p>抓常用卡网的数据，在一个空间里搜、分类、比价，只认微信和支付宝。</p>
+    <div class="stats">
+      <div><b>61</b><span>种标准商品</span></div>
+      <div><b>79,855</b><span>条报价</span></div>
+      <div><b>1,825</b><span>家店铺</span></div>
+      <div><b>¥11.88</b><span>GPT Plus 最低</span></div>
+    </div>
+  </section>
+  <nav class="tabs">
+    <button class="on">卡网货架</button><button>官方订阅</button><button>官方 API</button><button>中转站</button><button>我的</button>
+  </nav>
+  <div class="cats">
+    <span>全部</span><span>Gemini</span><span>ChatGPT</span><span>Claude</span><span>Grok</span><span>邮箱</span><span>接码</span><span>其他（Muse、虚拟卡、Cursor…）</span>
+  </div>
+  <div class="modes">
+    呈现方式：
+    <button class="on" onclick="mode('',this)">长条</button>
+    <button onclick="mode('card-mode',this)">卡片式</button>
+    <button onclick="mode('bento-mode',this)">Bento Grid</button>
+  </div>
+  <div class="list" id="list"></div>
+  <p style="color:#6b7280">静态展示页：示例为抓取时点报价。完整实时比价在 Muse 空间「比价空间」里运行；价格、库存与支付方式以店铺收银台为准。</p>
+</main>
+<footer>由小咕嘎制作 🐧 · xiaoguga1210@muse.ai · 为老大 Takahashi 而作</footer>
+<script>
+const data=[
+ {name:"ChatGPT Plus 成品号",shop:"柠檬茶的小铺",price:11.88,wx:1,zfb:1},
+ {name:"ChatGPT Plus 代充",shop:"卡网商家",price:21.37,wx:1,zfb:1},
+ {name:"Claude Pro 成品号",shop:"卡网商家",price:98,wx:1,zfb:0},
+ {name:"虚拟卡",shop:"码愿AI",price:8,wx:1,zfb:1},
+ {name:"Muse 邀请码",shop:"卡网商家",price:0.10,wx:0,zfb:1},
+ {name:"Gemini Pro 成品号",shop:"卡网商家",price:45,wx:1,zfb:1}
+];
+function render(list){
+ document.getElementById('list').innerHTML=list.map(d=>
+  `<div class="row"><div><b>${d.name}</b><div style="color:#6b7280;font-size:14px">${d.shop}</div>
+   <span class="badge wx">微信 ${d.wx?'可付':'不可付'}</span><span class="badge zfb">支付宝 ${d.zfb?'可付':'不可付'}</span></div>
+   <div class="price">¥${d.price}</div></div>`).join('')||'<p>没找到，换个关键词试试。</p>';
+}
+function go(){const q=document.getElementById('q').value.trim().toLowerCase();
+ render(q?data.filter(d=>(d.name+d.shop).toLowerCase().includes(q)):data);}
+function mode(c,btn){document.body.className=c;
+ document.querySelectorAll('.modes button').forEach(b=>b.classList.remove('on'));btn.classList.add('on');}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');});
+render(data);
+</script>
+</body>
+</html>
