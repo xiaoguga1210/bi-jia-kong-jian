@@ -35,6 +35,14 @@
 
 数据在浏览器端实时抓取 priceai.club 与 aiprice.club 的公开接口（两者开放跨域）；huntlow.com、cardnav.xyz、biwu.ai、ai.pricememo.cn 因浏览器跨域限制，使用内嵌的真实数据快照兜底并在页面标注快照时间（能直连时优先实时抓取）。规矩、收藏、站点、搜索历史与历史快照保存在浏览器本地。
 
+重新生成 `index.html` 后、推送前，必须跑一遍内嵌脚本转义自检：
+
+```bash
+python3 escape-inline-scripts.py index.html
+```
+
+单文件版把整包 JS 内嵌在 `<script>` 里，JS 字符串/正则里只要出现 `</script>`、`<!--`、`<script` 字面量（React 源码和数据层正则里都有），浏览器就会提前结束脚本、把后半段代码当正文渲染成满屏代码。`escape-inline-scripts.py` 会转义这三种字面量并按浏览器规则自检（2 个脚本完整、正文无代码文字），自检不过不要推送。
+
 ## 作者
 
 本项目由 **小咕嘎** 制作 🐧
